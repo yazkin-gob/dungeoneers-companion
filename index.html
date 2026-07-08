@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#16120d">
+<title>Dungeoneers Companion — Guild Ledger</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: #16120d;
+  --bg-alt: #1e1811;
+  --bg-raised: #262019;
+  --line: #3a2f22;
+  --parchment: #ece2c6;
+  --parchment-dim: #d8caa2;
+  --parchment-faint: #cabd94;
+  --ink: #2a2118;
+  --ink-soft: #4a3e2d;
+  --oxblood: #8a3229;
+  --oxblood-light: #b6493b;
+  --brass: #b98f3f;
+  --brass-light: #e0bc6a;
+  --emerald: #3c6b57;
+  --emerald-light: #5c9179;
+  --danger: #b6493b;
+  --success: #5c9179;
+  --shadow: rgba(0,0,0,0.45);
+  --radius-card: 4px;
+  --font-display: 'Cinzel', serif;
+  --font-display-deco: 'Cinzel Decorative', serif;
+  --font-body: 'Spectral', serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+*{ box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 20% -10%, #241d14 0%, transparent 60%),
+    radial-gradient(ellipse at 100% 110%, #1c150e 0%, transparent 55%),
+    var(--bg);
+  color: var(--parchment);
+  font-family: var(--font-body);
+  min-height:100vh;
+}
+
+::selection{ background: var(--oxblood); color: var(--parchment); }
+
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background: var(--bg-alt); }
+::-webkit-scrollbar-thumb{ background: var(--line); border-radius:5px; }
+::-webkit-scrollbar-thumb:hover{ background: var(--brass); }
+
+button{ font-family: inherit; cursor:pointer; }
+input, select, textarea{ font-family: inherit; }
+
+a{ color: var(--brass-light); }
+
+/* ===================== APP SHELL ===================== */
+#app{ display:flex; min-height:100vh; }
+
+.sidebar{
+  width: 232px;
+  flex-shrink:0;
+  background: linear-gradient(180deg, #1b150f, #171209 70%);
+  border-right: 1px solid var(--line);
+  padding: 22px 14px;
+  display:flex;
+  flex-direction:column;
+  gap: 6px;
+}
+
+.brand{
+  text-align:center;
+  padding-bottom: 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  line-height:1.3;
+}
+.brand img{
+  width:100%;
+  height:auto;
+  display:block;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
+}
+.brand small{
+  display:block;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  color: var(--parchment-faint);
+  font-weight: 400;
+  margin-top:4px;
+  text-transform: uppercase;
+}
+
+.nav-btn{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  background:transparent;
+  border: 1px solid transparent;
+  color: var(--parchment-dim);
+  font-size: 0.92rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  text-align:left;
+  transition: all .15s ease;
+}
+.nav-btn .ic{ font-size:1.05rem; width:20px; text-align:center; }
+.nav-btn:hover{ background: var(--bg-raised); color: var(--parchment); }
+.nav-btn.active{
+  background: linear-gradient(90deg, rgba(138,50,41,0.28), rgba(138,50,41,0.06));
+  border-color: var(--oxblood);
+  color: var(--parchment);
+}
+
+.sidebar-foot{
+  margin-top:auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--parchment-faint);
+  line-height:1.6;
+}
+
+.main{
+  flex:1;
+  min-width:0;
+  padding: 28px 34px 60px;
+  overflow-x:hidden;
+}
+
+.view{ display:none; animation: fadein .18s ease; }
+.view.active{ display:block; }
+@keyframes fadein{ from{ opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+/* ===================== TYPOGRAPHY ===================== */
+h1,h2,h3,h4{ font-family: var(--font-display); color: var(--parchment); margin:0 0 4px; font-weight:600; }
+h1{ font-size:1.7rem; letter-spacing:0.02em; }
+h2{ font-size:1.25rem; letter-spacing:0.02em; color: var(--brass-light); }
+h3{ font-size:1.02rem; color: var(--parchment); text-transform:uppercase; letter-spacing:0.08em; font-weight:600; }
+.eyebrow{
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+  margin-bottom: 6px;
+  display:block;
+}
+.page-head{
+  display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
+  margin-bottom:24px; padding-bottom:16px; border-bottom: 1px solid var(--line);
+  flex-wrap:wrap;
+}
+.subtitle{ color: var(--parchment-faint); font-size:0.92rem; max-width: 60ch; }
+
+/* ===================== CARD / PANEL ===================== */
+.card{
+  background: linear-gradient(180deg, var(--bg-raised), var(--bg-alt));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  box-shadow: 0 3px 10px var(--shadow);
+  position: relative;
+}
+.card + .card{ margin-top:16px; }
+.card::before{
+  content:"";
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--brass), transparent);
+  opacity:0.5;
+}
+.card-title{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:14px; gap:10px; flex-wrap:wrap;
+}
+
+.grid{ display:grid; gap:16px; }
+.grid-2{ grid-template-columns: 1fr 1fr; }
+.grid-3{ grid-template-columns: repeat(3, 1fr); }
+.grid-4{ grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 980px){ .grid-2,.grid-3,.grid-4{ grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px){ .grid-2,.grid-3,.grid-4{ grid-template-columns: 1fr; } }
+
+/* ===================== FORM ELEMENTS ===================== */
+label{ display:block; font-family: var(--font-mono); font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; color: var(--parchment-faint); margin-bottom:5px; }
+.field{ margin-bottom:12px; }
+input[type=text], input[type=number], select, textarea{
+  width:100%;
+  background: var(--ink);
+  border: 1px solid var(--line);
+  color: var(--parchment);
+  padding: 8px 10px;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  transition: border-color .15s ease;
+}
+input:focus, select:focus, textarea:focus{
+  outline:none; border-color: var(--brass);
+  box-shadow: 0 0 0 2px rgba(185,143,63,0.18);
+}
+textarea{ resize:vertical; min-height:60px; }
+input[type=number]{ font-family: var(--font-mono); }
+
+.btn{
+  display:inline-flex; align-items:center; gap:7px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  color: var(--parchment);
+  padding: 8px 14px;
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  transition: all .15s ease;
+}
+.btn:hover{ border-color: var(--brass); color: var(--brass-light); }
+.btn.primary{ background: linear-gradient(180deg, var(--oxblood-light), var(--oxblood)); border-color: var(--oxblood); color:#fbeee4; }
+.btn.primary:hover{ filter:brightness(1.1); color:#fff; }
+.btn.brass{ background: linear-gradient(180deg, var(--brass-light), var(--brass)); border-color: var(--brass); color: #2a1f0d; }
+.btn.brass:hover{ filter:brightness(1.08); }
+.btn.ghost{ background:transparent; }
+.btn.small{ padding:5px 10px; font-size:0.72rem; }
+.btn.danger{ border-color: var(--danger); color: var(--danger); background:transparent; }
+.btn.danger:hover{ background: rgba(182,73,59,0.12); }
+.btn:disabled{ opacity:0.4; cursor:not-allowed; }
+.btn-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+.icon-btn{
+  width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center;
+  background: var(--bg-raised); border:1px solid var(--line); border-radius:3px; color:var(--parchment);
+  font-family: var(--font-mono); font-weight:700;
+}
+.icon-btn:hover{ border-color:var(--brass); color:var(--brass-light); }
+
+/* ===================== TABS ===================== */
+.tabbar{ display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:20px; flex-wrap:wrap; }
+.tabbtn{
+  background:transparent; border:1px solid transparent; border-bottom:none;
+  color: var(--parchment-faint); padding: 9px 16px; font-family: var(--font-display);
+  font-size:0.85rem; letter-spacing:0.03em; border-radius: 4px 4px 0 0; position:relative; top:1px;
+}
+.tabbtn:hover{ color: var(--parchment); }
+.tabbtn.active{ color: var(--parchment); background: var(--bg-raised); border-color: var(--line); border-bottom: 1px solid var(--bg-raised); }
+
+/* ===================== STAT BLOCKS ===================== */
+.stat-box{
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 12px 10px;
+  text-align:center;
+}
+.stat-box .label{ font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--parchment-faint); margin-bottom:6px; }
+.stat-box .value{ font-family: var(--font-display); font-size:1.6rem; color: var(--brass-light); }
+.stat-box .sub{ font-family: var(--font-mono); font-size:0.68rem; color: var(--parchment-faint); margin-top:2px; }
+
+.stepper{ display:flex; align-items:center; justify-content:center; gap:8px; }
+.stepper button{
+  width:26px; height:26px; border-radius:50%; border:1px solid var(--line); background:var(--bg-raised); color:var(--parchment);
+  font-family:var(--font-mono); font-size:0.95rem; line-height:1;
+}
+.stepper button:hover{ border-color:var(--brass); color:var(--brass-light); }
+.stepper .val{ font-family:var(--font-display); font-size:1.35rem; min-width:38px; text-align:center; color:var(--parchment); }
+
+.pip-row{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+.pip{
+  width:22px; height:22px; border-radius:4px; border:1px solid var(--line); background:var(--bg-alt);
+  display:inline-flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.7rem; color:var(--parchment-faint);
+}
+.pip.filled{ background: linear-gradient(180deg, var(--brass-light), var(--brass)); color:#2a1f0d; border-color:var(--brass); }
+
+.bar-track{ height:10px; border-radius:6px; background:var(--ink); border:1px solid var(--line); overflow:hidden; }
+.bar-fill{ height:100%; border-radius:6px; transition: width .2s ease; }
+.bar-fill.hp{ background: linear-gradient(90deg, var(--oxblood), var(--oxblood-light)); }
+.bar-fill.focus{ background: linear-gradient(90deg, var(--emerald), var(--emerald-light)); }
+.bar-fill.armor{ background: linear-gradient(90deg, #6a7280, #93a0b3); }
+.bar-fill.evasion{ background: linear-gradient(90deg, var(--brass), var(--brass-light)); }
+
+/* ===================== TABLE ===================== */
+table{ width:100%; border-collapse:collapse; font-size:0.86rem; }
+th{ text-align:left; font-family:var(--font-mono); font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--parchment-faint); padding:8px 10px; border-bottom:1px solid var(--line); }
+td{ padding:8px 10px; border-bottom:1px solid var(--line); color:var(--parchment-dim); vertical-align: middle;}
+tr:last-child td{ border-bottom:none; }
+tr:hover td{ background: rgba(185,143,63,0.05); }
+
+.tag{
+  display:inline-block; padding:2px 8px; border-radius:10px; font-family:var(--font-mono); font-size:0.62rem;
+  letter-spacing:0.06em; text-transform:uppercase; border:1px solid var(--line); color:var(--parchment-faint); margin-right:4px;
+}
+.tag.magic{ border-color: var(--emerald-light); color: var(--emerald-light); }
+.tag.passive{ border-color: var(--brass); color: var(--brass-light); }
+.tag.reaction{ border-color: var(--oxblood-light); color: var(--oxblood-light); }
+.tag.concentration{ border-color: #7a8dbd; color: #94a4d6; }
+
+/* ===================== MISC ===================== */
+.empty-state{
+  text-align:center; padding: 50px 20px; color: var(--parchment-faint);
+  border: 1px dashed var(--line); border-radius:6px;
+}
+.empty-state .glyph{ font-size:2.2rem; margin-bottom:10px; opacity:0.6; }
+
+.char-card{
+  background: linear-gradient(180deg, var(--bg-raised), var(--bg-alt));
+  border:1px solid var(--line); border-radius:4px; padding:16px 18px; cursor:pointer;
+  transition: all .15s ease; position:relative; overflow:hidden;
+}
+.char-card:hover{ border-color: var(--brass); transform: translateY(-2px); box-shadow: 0 6px 16px var(--shadow); }
+.char-card::before{ content:""; position:absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, transparent, var(--brass), transparent); opacity:0.4; }
+.char-card h3{ margin:0 0 2px; text-transform:none; letter-spacing:0; font-size:1.05rem; color:var(--brass-light); }
+.char-card .meta{ font-family:var(--font-mono); font-size:0.7rem; color:var(--parchment-faint); }
+.card-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap:14px; }
+
+.skill-pick{
+  border:1px solid var(--line); border-radius:4px; padding:10px 12px; margin-bottom:8px; background: var(--ink);
+  display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+}
+.skill-pick .info{ flex:1; min-width:0; }
+.skill-pick .name{ font-family:var(--font-display); font-size:0.95rem; color:var(--parchment); }
+.skill-pick .meta-row{ margin: 4px 0 6px; }
+.skill-pick .desc{ font-size:0.82rem; color:var(--parchment-faint); line-height:1.45; }
+.skill-pick .cost-line{ font-family:var(--font-mono); font-size:0.7rem; color:var(--brass-light); margin-top:4px;}
+
+/* ===================== ENCOUNTER CREATURE CARDS ===================== */
+.enc-mon-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap:14px; align-items:start; }
+.enc-mon.downed{ opacity:0.55; }
+.tracker-row{ display:flex; align-items:center; gap:7px; margin-top:8px; }
+.tracker-row .tracker-label{
+  font-family:var(--font-mono); font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--parchment-faint); width:52px; flex-shrink:0;
+}
+.tracker-row .tracker-val{ font-family:var(--font-mono); font-size:0.78rem; min-width:42px; text-align:center; color:var(--parchment); }
+.tracker-row .icon-btn{ width:24px; height:24px; flex-shrink:0; }
+.detail-head{
+  font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--brass-light); margin:12px 0 2px;
+}
+.ability-row{
+  display:flex; gap:9px; align-items:flex-start; padding:7px 9px; margin-top:6px;
+  border:1px solid var(--line); border-radius:4px; background:var(--ink);
+  font-size:0.8rem; line-height:1.5; color:var(--parchment-dim);
+}
+.ability-row strong{ color:var(--parchment); }
+.ability-row .ability-cost{ font-family:var(--font-mono); font-size:0.7rem; color:var(--brass-light); }
+.ap-chip{
+  flex-shrink:0; margin-top:1px; padding:3px 10px; border-radius:12px; white-space:nowrap;
+  background:linear-gradient(180deg, var(--brass-light), var(--brass)); border:1px solid var(--brass);
+  color:#2a1f0d; font-family:var(--font-mono); font-size:0.68rem; font-weight:700; letter-spacing:0.04em;
+}
+.ap-chip:hover{ filter:brightness(1.12); box-shadow:0 0 6px rgba(224,188,106,0.4); }
+
+/* ===================== DICE ROLLER ===================== */
+.dice-nav{ border-top:1px solid var(--line); border-radius:0; margin-top:6px; padding-top:14px; color:var(--brass-light); }
+.dice-nav:hover{ color:var(--brass-light); }
+.dice-tray{ display:flex; gap:14px; justify-content:center; margin:18px 0 12px; }
+.die{
+  width:66px; height:66px; border-radius:10px;
+  background:linear-gradient(180deg, var(--bg-raised), var(--ink));
+  border:2px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:2.1rem; color:var(--parchment);
+  box-shadow:0 4px 12px var(--shadow);
+  animation: diepop .22s ease;
+}
+.die.crit{ border-color:var(--brass-light); color:var(--brass-light); box-shadow:0 0 16px rgba(224,188,106,0.45); }
+@keyframes diepop{ from{ transform:scale(0.6) rotate(-8deg); opacity:0; } to{ transform:scale(1) rotate(0); opacity:1; } }
+.roll-banner{
+  text-align:center; font-family:var(--font-display); font-size:1.2rem; letter-spacing:0.06em;
+  padding:10px 12px; border-radius:4px; border:1px solid;
+}
+.roll-banner.success{ color:var(--success); border-color:var(--success); background:rgba(92,145,121,0.12); }
+.roll-banner.fail{ color:var(--danger); border-color:var(--danger); background:rgba(182,73,59,0.10); }
+.roll-banner.crit{ color:var(--brass-light); border-color:var(--brass); background:rgba(185,143,63,0.14); }
+.roll-dmg{
+  text-align:center; margin-top:10px; padding:9px 12px; border-radius:4px;
+  border:1px dashed var(--brass); color:var(--parchment); font-size:0.95rem;
+}
+.roll-dmg strong{ color:var(--brass-light); font-family:var(--font-display); font-size:1.1rem; }
+.roll-dmg.miss{ border-color:var(--line); color:var(--parchment-faint); font-style:italic; }
+
+/* ===================== FLOATING GM AP POOL ===================== */
+.gmap-float{
+  position:fixed; left:246px; top:50%; transform:translateY(-50%); z-index:150;
+  width:148px; padding:12px 14px; text-align:center;
+  background:linear-gradient(180deg, var(--bg-raised), var(--bg-alt));
+  border:1px solid var(--brass); border-radius:6px;
+  box-shadow:0 10px 30px var(--shadow);
+  animation: fadein .18s ease;
+}
+@media (max-width: 860px){
+  .gmap-float{ left:10px; top:auto; bottom:14px; transform:none; }
+}
+
+.pill-select{ display:flex; flex-wrap:wrap; gap:6px; }
+.pill-select button{
+  padding:6px 12px; border-radius: 20px; border:1px solid var(--line); background: var(--ink);
+  color: var(--parchment-faint); font-family: var(--font-mono); font-size:0.72rem; letter-spacing:0.04em;
+}
+.pill-select button.active{ background: var(--oxblood); border-color: var(--oxblood); color:#fbeee4; }
+.pill-select button:hover:not(.active){ border-color: var(--brass); color: var(--parchment); }
+
+.section-divider{ height:1px; background: var(--line); margin: 22px 0; }
+
+.hint{ font-size:0.78rem; color: var(--parchment-faint); font-style:italic; }
+.hint.warn{ color: var(--brass-light); }
+
+.badge{
+  display:inline-flex; align-items:center; font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.06em;
+  padding:3px 9px; border-radius:3px; border:1px solid var(--line); text-transform:uppercase;
+}
+.badge.trivial{ border-color:#5c9179; color:#5c9179; }
+.badge.easy{ border-color:#7fa5b8; color:#7fa5b8; }
+.badge.medium{ border-color:var(--brass-light); color:var(--brass-light); }
+.badge.hard{ border-color:#c9773f; color:#c9773f; }
+.badge.difficult{ border-color:var(--oxblood-light); color:var(--oxblood-light); }
+
+.close-x{ position:absolute; top:14px; right:16px; background:transparent; border:none; color:var(--parchment-faint); font-size:1.1rem; }
+.close-x:hover{ color: var(--brass-light); }
+
+.modal-backdrop{
+  position:fixed; inset:0; background: rgba(10,8,5,0.72); backdrop-filter: blur(2px);
+  display:none; align-items:center; justify-content:center; z-index:200; padding:20px;
+}
+.modal-backdrop.active{ display:flex; }
+.modal{
+  background: linear-gradient(180deg, var(--bg-raised), var(--bg-alt));
+  border:1px solid var(--brass); border-radius:6px; max-width:640px; width:100%;
+  max-height:85vh; overflow-y:auto; padding:24px 26px; position:relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+
+.toast-wrap{ position:fixed; bottom:20px; right:20px; z-index:300; display:flex; flex-direction:column; gap:8px; }
+.toast{
+  background: var(--bg-raised); border:1px solid var(--brass); color:var(--parchment); padding:10px 16px;
+  border-radius:4px; font-size:0.85rem; box-shadow:0 6px 20px var(--shadow); animation: toastin .2s ease;
+}
+@keyframes toastin{ from{ opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+.mobile-topbar{ display:none; }
+@media (max-width: 860px){
+  #app{ flex-direction:column; }
+  .sidebar{ width:100%; flex-direction:row; overflow-x:auto; padding:12px; align-items:center; }
+  .brand{ border:none; padding:0 8px 0 0; margin:0; flex-shrink:0; }
+  .brand img{ height:36px; width:auto; }
+  .brand small{ display:none; }
+  .sidebar-foot{ display:none; }
+  .nav-btn{ white-space:nowrap; }
+  .main{ padding: 20px 16px 60px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav class="sidebar">
+    <div class="brand">
+      <img src="logo.png" alt="Dungeoneers">
+      <small>Companion · Guild Ledger &amp; Field Kit</small>
+    </div>
+    <button class="nav-btn active" data-nav="home"><span class="ic">&#9876;</span> Guildhall</button>
+    <button class="nav-btn" data-nav="characters"><span class="ic">&#128100;</span> Adventurers</button>
+    <button class="nav-btn" data-nav="encounters"><span class="ic">&#128128;</span> Encounters</button>
+    <button class="nav-btn" data-nav="reference"><span class="ic">&#128220;</span> Quick Reference</button>
+    <button class="nav-btn dice-nav" onclick="DiceRoller.open()"><span class="ic">&#127922;</span> Dice Roller</button>
+    <div class="sidebar-foot">
+      Built for the Dungeoneers<br>Core Rulebook.<br>
+      All data saves locally<br>on this device.
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ============ HOME VIEW ============ -->
+    <section class="view active" id="view-home">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Welcome, Adventurer</span>
+          <h1>The Guildhall</h1>
+          <div class="subtitle">Manage your roster of adventurers and build encounters for your table.</div>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title"><h2>&#128100; Adventurers</h2></div>
+          <p class="hint" id="home-char-count">No adventurers registered yet.</p>
+          <div class="btn-row">
+            <button class="btn primary" onclick="Nav.go('characters'); Characters.openNew();">+ Register Adventurer</button>
+            <button class="btn ghost" onclick="Nav.go('characters')">View Roster</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><h2>&#128128; Encounters</h2></div>
+          <p class="hint" id="home-enc-count">No encounters brewed yet.</p>
+          <div class="btn-row">
+            <button class="btn primary" onclick="Nav.go('encounters'); Encounters.openNew();">+ Build Encounter</button>
+            <button class="btn ghost" onclick="Nav.go('encounters')">View Encounters</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title"><h2>Core Mechanics, At a Glance</h2></div>
+        <div class="grid grid-4">
+          <div class="stat-box"><div class="label">Roll</div><div class="value" style="font-size:1.1rem;">2d12 ≤ TN</div><div class="sub">to succeed</div></div>
+          <div class="stat-box"><div class="label">HP</div><div class="value" style="font-size:1.1rem;">½ Vitality</div><div class="sub">rounded up</div></div>
+          <div class="stat-box"><div class="label">Action Points</div><div class="value">3</div><div class="sub">per round</div></div>
+          <div class="stat-box"><div class="label">Critical</div><div class="value" style="font-size:1.1rem;">Doubles</div><div class="sub">= crit success</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHARACTERS LIST VIEW ============ -->
+    <section class="view" id="view-characters">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Guild Registry</span>
+          <h1>Adventurers</h1>
+          <div class="subtitle">Build and manage your adventurers — stats, talents, skills, gear, and the trackers you need at the table.</div>
+        </div>
+        <button class="btn primary" onclick="Characters.openNew()">+ New Adventurer</button>
+      </div>
+      <div id="char-list-wrap"></div>
+    </section>
+
+    <!-- ============ CHARACTER EDIT VIEW ============ -->
+    <section class="view" id="view-character-edit"></section>
+
+    <!-- ============ ENCOUNTERS LIST VIEW ============ -->
+    <section class="view" id="view-encounters">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Guild Master's Desk</span>
+          <h1>Encounters</h1>
+          <div class="subtitle">Build monster groups, balance them against your party, and track HP, Armor, and Action Points at the table.</div>
+        </div>
+        <button class="btn primary" onclick="Encounters.openNew()">+ New Encounter</button>
+      </div>
+      <div id="enc-list-wrap"></div>
+    </section>
+
+    <!-- ============ ENCOUNTER EDIT VIEW ============ -->
+    <section class="view" id="view-encounter-edit"></section>
+
+    <!-- ============ REFERENCE VIEW ============ -->
+    <section class="view" id="view-reference"></section>
+
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script src="skills-data.js"></script>
+<script src="ancestry-background-data.js"></script>
+<script src="bestiary-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

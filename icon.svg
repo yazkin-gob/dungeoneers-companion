@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#16120d"/>
+  <rect x="14" y="14" width="484" height="484" rx="84" fill="none" stroke="#3a2f22" stroke-width="8"/>
+  <!-- d12: outer decagon -->
+  <polygon points="256,66 367.7,102.3 436.7,197.3 436.7,314.7 367.7,409.7 256,446 144.3,409.7 75.3,314.7 75.3,197.3 144.3,102.3"
+           fill="rgba(185,143,63,0.10)" stroke="#e0bc6a" stroke-width="14" stroke-linejoin="round"/>
+  <!-- pentagon face -->
+  <polygon points="256,156 351.1,225.1 314.8,336.9 197.2,336.9 160.9,225.1"
+           fill="rgba(185,143,63,0.16)" stroke="#e0bc6a" stroke-width="10" stroke-linejoin="round"/>
+  <!-- edges from face to rim -->
+  <g stroke="#e0bc6a" stroke-width="10" stroke-linecap="round">
+    <line x1="256" y1="156" x2="256" y2="66"/>
+    <line x1="351.1" y1="225.1" x2="436.7" y2="197.3"/>
+    <line x1="314.8" y1="336.9" x2="367.7" y2="409.7"/>
+    <line x1="197.2" y1="336.9" x2="144.3" y2="409.7"/>
+    <line x1="160.9" y1="225.1" x2="75.3" y2="197.3"/>
+  </g>
+  <text x="256" y="292" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="92" fill="#e0bc6a">12</text>
+</svg>

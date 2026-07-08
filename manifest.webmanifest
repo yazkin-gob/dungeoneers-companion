@@ -1,0 +1,15 @@
+{
+  "name": "Dungeoneers Companion",
+  "short_name": "Dungeoneers",
+  "description": "Guild ledger and field kit for the Dungeoneers TTRPG — characters, encounters, dice, and quick reference.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#16120d",
+  "theme_color": "#16120d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
